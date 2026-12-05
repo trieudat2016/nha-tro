@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>Nhà Trọ số 2 ngõ 192 Kim Giang</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nhà Trọ KG">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #f4f6f5; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #app {
+    position: fixed; top: 0; left: 0; right: 0; height: 100dvh; border: 0; background: #f4f6f5;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
+  }
+  #app iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  #splash {
+    position: fixed; inset: 0; background: #f4f6f5; color: #1f6f5c; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    text-align: center; padding: 24px; transition: opacity .25s;
+  }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash img { width: 96px; height: 96px; border-radius: 22px; }
+  #splash p { margin: 0; font-size: 17px; font-weight: 600; }
+  .spin { width: 28px; height: 28px; border: 3px solid #cfe2dc; border-top-color: #1f6f5c;
+    border-radius: 50%; animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #retry { display: none; background: #1f6f5c; color: #fff; border: 0; border-radius: 10px;
+    padding: 12px 26px; font-size: 16px; font-weight: 600; }
+  #splash.err .spin { display: none; }
+  #splash.err #retry { display: inline-block; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <div class="spin"></div>
+  <p id="msg">Đang mở ứng dụng…</p>
+  <button id="retry" type="button">Thử lại</button>
+</div>
+<script>
+(function () {
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbxWCKBVSC96xw4GC9TSYNmttsC3AojGxcwU6R4s3JWfZyR2zQneiMqA7TfuyW6ax5b1/exec';
+  var TIMEOUT_MS = 20000;
+  var app = document.getElementById('app');
+  var splash = document.getElementById('splash');
+  var msg = document.getElementById('msg');
+  var timer = null;
+
+  function fail(text) {
+    splash.classList.remove('hide');
+    splash.classList.add('err');
+    msg.textContent = text;
+  }
+
+  function load() {
+    clearTimeout(timer);
+    splash.classList.remove('hide', 'err');
+    msg.textContent = 'Đang mở ứng dụng…';
+    if (!navigator.onLine) { fail('Không có kết nối mạng. Hãy bật Wi-Fi/4G rồi thử lại.'); return; }
+    app.innerHTML = '';
+    var f = document.createElement('iframe');
+    f.title = 'Nhà Trọ KG';
+    f.setAttribute('allow', 'clipboard-write; web-share; camera');
+    f.addEventListener('load', function () {
+      clearTimeout(timer);
+      splash.classList.add('hide');
+    });
+    f.src = APP_URL;
+    app.appendChild(f);
+    timer = setTimeout(function () { fail('Mạng chậm hoặc mất kết nối'); }, TIMEOUT_MS);
+  }
+
+  document.getElementById('retry').addEventListener('click', load);
+  window.addEventListener('online', function () { if (splash.classList.contains('err')) load(); });
+  window.addEventListener('offline', function () { if (!splash.classList.contains('hide')) fail('Không có kết nối mạng. Hãy bật Wi-Fi/4G rồi thử lại.'); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
