@@ -69,6 +69,7 @@
     app.innerHTML = '';
     var f = document.createElement('iframe');
     f.title = 'Nhà Trọ KG';
+    f.setAttribute('credentialless', '');
     f.setAttribute('allow', 'clipboard-write; web-share; camera');
     f.addEventListener('load', function () {
       clearTimeout(timer);
@@ -78,6 +79,26 @@
     app.appendChild(f);
     timer = setTimeout(function () { fail('Mạng chậm hoặc mất kết nối'); }, TIMEOUT_MS);
   }
+
+  /* Cầu nối token: iframe credentialless có bộ nhớ tạm nên lưu token ở trang vỏ */
+  var TK = 'nt_shell_token';
+  window.addEventListener('message', function (event) {
+    var d = event.data;
+    if (!d || typeof d !== 'object' || !event.source) return;
+    if (d.type !== 'nt_get' && d.type !== 'nt_set' && d.type !== 'nt_clear') return;
+    if (!/^https:\/\/[^\/]+\.googleusercontent\.com$/.test(event.origin)) return;
+    try {
+      if (d.type === 'nt_get') {
+        var t = null;
+        try { t = localStorage.getItem(TK); } catch (e) {}
+        event.source.postMessage({ type: 'nt_token', token: t }, event.origin);
+      } else if (d.type === 'nt_set') {
+        if (typeof d.token === 'string' && d.token) localStorage.setItem(TK, d.token);
+      } else {
+        localStorage.removeItem(TK);
+      }
+    } catch (e) {}
+  });
 
   document.getElementById('retry').addEventListener('click', load);
   window.addEventListener('online', function () { if (splash.classList.contains('err')) load(); });
