@@ -1,5 +1,5 @@
 /* Service worker tối giản: chỉ cache vỏ PWA (cùng origin). Mọi thứ khác đi thẳng ra mạng. */
-var CACHE = 'nha-tro-kg-shell-v4';
+var CACHE = 'nha-tro-kg-shell-v5';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'
